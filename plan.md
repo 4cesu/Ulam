@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **version 1.1.0.** Written 2026-12-26, 1.0.0 and 1.1.0 (AI) finished 2026-12-27. Build order: 6 of 8 (Ipon's utang feature is 3).
+Status: **version 1.1.1.** Written 2026-12-26, 1.0.0 and 1.1.0 (AI) finished 2026-12-27. Build order: 6 of 8 (Ipon's utang feature is 3).
 
 ## 1. What it is
 

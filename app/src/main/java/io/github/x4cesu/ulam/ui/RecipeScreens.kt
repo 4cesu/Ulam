@@ -182,7 +182,7 @@ fun CookingPage(data: KitchenData, id: Long) {
 data class RecipeDraft(val name: String = "", val servings: Int, val minutes: String = "30", val ingredients: String = "", val steps: String = "", val photo: String = "")
 
 @Composable
-fun EditRecipePage(data: KitchenData, id: Long, copy: Boolean, given: RecipeDraft? = null) {
+fun EditRecipePage(data: KitchenData, id: Long, copy: Boolean, given: RecipeDraft? = null, onAskAgain: () -> Unit = {}) {
     val app = LocalApp.current
     val people = LocalSettings.current.people
     val old = data.dish(id)
@@ -242,6 +242,7 @@ fun EditRecipePage(data: KitchenData, id: Long, copy: Boolean, given: RecipeDraf
                 undo
             }
         }
+        if (given != null) QuietButton("Ask again", Modifier.fillMaxWidth().padding(top = 10.dp), onClick = onAskAgain)
         if (old != null && !copy) QuietButton("Delete recipe", Modifier.padding(top = 24.dp), danger = true) { deleting = true }
     }
     if (deleting && old != null) {

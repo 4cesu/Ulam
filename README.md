@@ -46,7 +46,7 @@ check: the app knows only the names of ingredients, so always read the labels. M
 cooked through, whatever the recipe's time says.
 
 The app uses the internet to check GitHub for new versions, and for the AI helper when you ask it. It then gets your wish, the
-names, amounts and dates of your food and what you avoid, or the text you pasted. Keys are encrypted and never part of a backup.
+number of people, the names, amounts and dates of your food and what you avoid, or the text you pasted. Keys are encrypted and never part of a backup.
 
 ## Install and update
 
