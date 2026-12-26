@@ -48,7 +48,7 @@ fun RecipesScreen(data: KitchenData) {
         fits && (text.isBlank() || dish.name.contains(text.trim(), true) || dish.ingredients.any { it.key == typedKey || it.name.contains(text.trim(), true) })
     }
     val chosen = data.dish(picked) ?: shown.firstOrNull()
-    TabPage("Recipes") {
+    TabPage("Recipes", action = { RoundIcon(AppIcons.Sparkle, "Ask AI for a recipe") { app.open("ai") } }) {
         TwoColumns({
             TextInput("Search a dish or ingredient", text) { text = it }
             FlowRow(Modifier.padding(vertical = 10.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) { Which.entries.forEach { Chip(it.label, which == it) { which = it } } }
@@ -179,24 +179,29 @@ fun CookingPage(data: KitchenData, id: Long) {
 
 /** Whole texts, because typing or pasting a list is quicker than filling in a row for each ingredient. */
 @Serializable
-private data class RecipeDraft(val name: String = "", val servings: Int, val minutes: String = "30", val ingredients: String = "", val steps: String = "", val photo: String = "")
+data class RecipeDraft(val name: String = "", val servings: Int, val minutes: String = "30", val ingredients: String = "", val steps: String = "", val photo: String = "")
 
 @Composable
-fun EditRecipePage(data: KitchenData, id: Long, copy: Boolean) {
+fun EditRecipePage(data: KitchenData, id: Long, copy: Boolean, given: RecipeDraft? = null) {
     val app = LocalApp.current
     val people = LocalSettings.current.people
     val old = data.dish(id)
     val start = remember {
         old?.let { RecipeDraft(if (copy) "${it.name.take(MAX_NAME - 5)} (my)" else it.name, it.servings, "${it.minutes}", it.ingredients.joinToString("\n", transform = ::lineOf), it.steps.joinToString("\n"), if (copy) "" else it.photo) }
-            ?: RecipeDraft(servings = people)
+            ?: given ?: RecipeDraft(servings = people)
     }
     var draft by rememberDraft(RecipeDraft.serializer(), start)
     var tried by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    FormPage(if (id == 0L || copy) "Add a recipe" else "Change recipe", changed = draft != start || copy) {
+    FormPage(if (id == 0L || copy) "Add a recipe" else "Change recipe", changed = draft != start || copy || given != null) {
         if (id != 0L && old == null) {
             EmptyText("This recipe was deleted.")
             return@FormPage
+        }
+        if (given != null) {
+            Hint("An AI wrote this. Check the amounts and steps before you save, and always cook meat, fish and eggs through.", Modifier.padding(bottom = 10.dp))
+            val avoided = draft.ingredients.lines().mapNotNull(::parseIngredient).filter { data.food(it.key)?.avoid == true }
+            if (avoided.isNotEmpty()) Problem("You avoid ${avoided.joinToString(", ") { it.name }}.")
         }
         TextInput("Name of the dish", draft.name) { draft = draft.copy(name = it) }
         ServingsRow(draft.servings) { draft = draft.copy(servings = it) }
@@ -245,6 +250,6 @@ fun EditRecipePage(data: KitchenData, id: Long, copy: Boolean) {
 }
 
 @Composable
-private fun LinesInput(label: String, value: String, onChange: (String) -> Unit) = OutlinedTextField(
-    value, { onChange(it.take(MAX_LINES * MAX_STEP)) }, Modifier.fillMaxWidth().padding(bottom = 8.dp), label = { Text(label) }, minLines = 5, shape = RoundedCornerShape(12.dp),
+fun LinesInput(label: String, value: String, max: Int = MAX_LINES * MAX_STEP, onChange: (String) -> Unit) = OutlinedTextField(
+    value, { onChange(it.take(max)) }, Modifier.fillMaxWidth().padding(bottom = 8.dp), label = { Text(label) }, minLines = 5, shape = RoundedCornerShape(12.dp),
 )

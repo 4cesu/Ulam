@@ -29,6 +29,12 @@ Answers "what can I cook with what I have?" with Filipino home dishes. *Ulam* is
 - One shopping list for all planned dishes, to share as text
 - Works with [Palengke](https://github.com/4cesu/Palengke): copy your pantry, and send what is missing to your grocery list
 
+**Optional AI helper**
+- Thinks of a dish for the food you have, or puts a pasted recipe into the right form
+- Uses your own API key from Google Gemini, OpenRouter, NVIDIA NIM, OpenAI, Anthropic Claude or a service like them
+- Add several keys: when one has run out or expired, the next one takes over
+- Off until you add a key, and nothing changes until you save. Some services charge for use
+
 **Yours only**
 - No account, ads or tracking. It works without internet
 - Backup file for switching devices, with an optional password
@@ -39,7 +45,8 @@ Prices in the app are estimates in Philippine pesos. Enter your own to replace t
 check: the app knows only the names of ingredients, so always read the labels. Make sure that meat, fish and eggs are
 cooked through, whatever the recipe's time says.
 
-The app uses the internet only to check GitHub for new versions and download them.
+The app uses the internet to check GitHub for new versions, and for the AI helper when you ask it. It then gets your wish, the
+names, amounts and dates of your food and what you avoid, or the text you pasted. Keys are encrypted and never part of a backup.
 
 ## Install and update
 
@@ -58,7 +65,7 @@ choose **I have a backup**. A forgotten backup password cannot be recovered.
 
 ## Built with
 
-Kotlin, Jetpack Compose, Material 3 and Room. See [plan.md](plan.md) for the full design.
+Kotlin, Jetpack Compose, Material 3, Room and OkHttp. See [plan.md](plan.md) for the full design.
 
 ## Build it yourself
 

@@ -7,6 +7,8 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import io.github.x4cesu.ulam.ai.AiClient
+import io.github.x4cesu.ulam.ai.AiKeys
 import io.github.x4cesu.ulam.data.KitchenDatabase
 import io.github.x4cesu.ulam.data.KitchenStore
 import io.github.x4cesu.ulam.data.Pictures
@@ -30,8 +32,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 open class UlamApplication : Application() {
-    val container: AppContainer by lazy { AppContainer(this, secrets()) }
+    val container: AppContainer by lazy { AppContainer(this, secrets(), aiClient()) }
 
+    protected open fun aiClient() = AiClient()
     protected open fun secrets(): SecretBox = KeystoreSecretBox()
 
     override fun onCreate() {
@@ -41,7 +44,7 @@ open class UlamApplication : Application() {
 }
 
 /** Creates each shared object once. */
-class AppContainer(context: Context, secrets: SecretBox) {
+class AppContainer(context: Context, secrets: SecretBox, aiClient: AiClient) {
     /** For work that must finish even when the screen closes. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val dataStore = PreferenceDataStoreFactory.create(
@@ -56,6 +59,10 @@ class AppContainer(context: Context, secrets: SecretBox) {
     val pictures = Pictures(context, vault)
     val backups = Backups(context, kitchen, settings, time, secrets)
     val lock = AppLock()
+    val ai = AiKeys(
+        PreferenceDataStoreFactory.create(corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }) { context.preferencesDataStoreFile("ai_keys") },
+        secrets, aiClient,
+    )
     val updater = Updater(
         UpdateClient(BuildConfig.UPDATE_URL, BuildConfig.DEBUG),
         AndroidApkInstaller(context),
@@ -87,6 +94,7 @@ class AppContainer(context: Context, secrets: SecretBox) {
         pictures.deleteTemporaryFiles()
         backups.deletePrivateCopies()
         settings.clear()
+        ai.clear()
     }
 }
 

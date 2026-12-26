@@ -52,6 +52,7 @@ fun CookScreen(data: KitchenData) {
             val near = shown.filter { it.missing.size <= FEW }.ifEmpty { shown }
             show((near.filter { it.dish.id != picked }.ifEmpty { near }).random().dish.id)
         }
+        RoundIcon(AppIcons.Sparkle, "Ask AI for a recipe") { app.open("ai") }
         RoundIcon(AppIcons.Filter, "Choose time and cost") { app.open("filters") }
     }) {
         BackupHint(data.recipes.isNotEmpty())

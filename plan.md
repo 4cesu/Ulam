@@ -3,7 +3,7 @@
 The single source of truth for this app. If code and this file disagree, this file wins.
 To change a decision, edit this file first, then the code.
 
-Status: **version 1.0.0.** Written 2026-12-26, finished 2026-12-27. Build order: 6 of 8 (Ipon's utang feature is 3).
+Status: **version 1.1.0.** Written 2026-12-26, 1.0.0 and 1.1.0 (AI) finished 2026-12-27. Build order: 6 of 8 (Ipon's utang feature is 3).
 
 ## 1. What it is
 
@@ -72,6 +72,15 @@ Each rule that can be tested gets a test.
 - Food past its date is a warning, and never a reason to suggest a dish.
 - Cups and spoons are turned into market amounts. Cut food without a known weight counts as 0.6 g per ml.
 
+### 4.8 AI helper, added in 1.1.0
+- AI is off until the user adds a key, and asks only after a tap. It invents a dish from the food at home, or sorts a pasted recipe. A food the user avoids is named as a problem.
+- The answer only fills in a form. Nothing is stored until the user saves it.
+- Google Gemini, OpenRouter, NVIDIA NIM, OpenAI, Anthropic Claude, or another service with OpenAI's format. The first
+  ready key is asked. A key at its limit rests, an expired one or one without credit is skipped until the user fixes it.
+- A key goes only to the service it was saved for, over https, without redirects. It is encrypted with the Android
+  Keystore, in its own file, and never in a backup or log. The code is the same as in Sabi.
+- Not tested: a real answer from a service. No key was available, so the tests use a pretend one.
+
 ### 4.4 Backup and restore
 - One file, `Ulam-2026-12-26.ulam`, with all data, pictures and settings. Saved with Android's file picker or shared.
 - A password is optional. The app says that a forgotten password cannot be recovered.
@@ -94,7 +103,7 @@ Each rule that can be tested gets a test.
 
 ## 5. Not in version 1
 
-Calories and diet advice, online recipes, importing from websites, AI. Also accounts, cloud sync, ads, iOS and Play Store release.
+Calories and diet advice, online recipes, importing from websites. Also accounts, cloud sync, ads, iOS and Play Store release.
 
 ## 6. How it is built
 
@@ -123,7 +132,7 @@ The app's own foods and recipes are part of the code (`domain/Foods.kt`, `domain
 - Android's own cloud backup is off, so data does not leave the phone unnoticed.
 - Backup files and anything from another app are size-limited and fully checked before use.
 
-**Permissions:** internet and install updates (both only for updates). No notifications in version 1.
+**Permissions:** internet (updates and the AI helper) and install updates. No notifications in version 1.
 
 ## 7. Releases and signing
 

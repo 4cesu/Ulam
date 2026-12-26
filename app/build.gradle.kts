@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.x4cesu.ulam"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         buildConfigField("String", "UPDATE_URL", "\"https://api.github.com/repos/4cesu/Ulam/releases/latest\"")
     }
 
@@ -99,6 +99,7 @@ dependencies {
     // Biometric brings a version so old that permission requests and file pickers crash.
     implementation(libs.androidx.fragment)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.okhttp)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
@@ -108,6 +109,7 @@ dependencies {
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

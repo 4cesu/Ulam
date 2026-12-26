@@ -3,6 +3,9 @@ package io.github.x4cesu.ulam
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.x4cesu.ulam.ai.AiSection
+import io.github.x4cesu.ulam.ai.KeyPage
+import io.github.x4cesu.ulam.ai.KeysPage
 import io.github.x4cesu.ulam.domain.Kitchen
 import io.github.x4cesu.ulam.data.KitchenData
 import io.github.x4cesu.ulam.kit.*
@@ -18,10 +21,10 @@ val TABS = listOf(
 /** Nothing outside the app opens its pages. */
 val LINKABLE = emptySet<String>()
 /** Pages without a Save button at the bottom. A message there must not cover Back. */
-val MESSAGE_BELOW = setOf("recipe", "foods", "shop", "pick")
+val MESSAGE_BELOW = setOf("ai_keys", "recipe", "foods", "shop", "pick")
 const val SECURE_SCREEN = false
 const val BACKUP_NEEDS_PASSWORD = false
-const val DELETE_WARNING = "This removes your own recipes, food, plans, prices and pictures from this device."
+const val DELETE_WARNING = "This removes your own recipes, food, plans, prices, pictures and AI keys from this device."
 
 private const val PESO = "₱"
 private const val CURRENCY = "currency"
@@ -52,6 +55,9 @@ fun AppPage(page: Page) {
         "pick" -> PickPage(data, page.id)
         "shop" -> ShopPage(data, page.id)
         "budget" -> BudgetPage()
+        "ai" -> AiPage(data)
+        "ai_keys" -> KeysPage()
+        "ai_key" -> KeyPage(page.id)
         else -> CookScreen(data)
     }
 }
@@ -60,6 +66,7 @@ fun AppPage(page: Page) {
 fun MoreExtras() {
     val app = LocalApp.current
     val settings = LocalSettings.current
+    AiSection()
     Section("Cooking") {
         PickRow("Cook for", (1..12).toList(), settings.people, { if (it == 1) "1 person" else "$it people" }) { count -> app.set { it.with(PEOPLE, "$count") } }
         Line()

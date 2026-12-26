@@ -76,6 +76,33 @@ abstract class ScreenTest {
 @Config(sdk = [26, 36], qualifiers = "w360dp-h700dp")
 class PhoneTest : ScreenTest() {
     @Test
+    fun `the AI fills in a recipe, which is kept only on save`() {
+        start()
+        val app = rule.activity.application as TestUlamApplication
+        val answer = { text: String -> 200 to """{"choices":[{"message":{"content":"$text"}}]}""" }
+        app.aiAnswers += 200 to """{"data":[{"id":"gemini-9-flash-lite"}]}"""
+        app.aiAnswers += answer("OK")
+        app.aiAnswers += answer("""Here: {\"name\":\"Tortang gulay\",\"servings\":3,\"minutes\":\"20 min\",\"ingredients\":[\"3 pcs Itlog\",\"Asin\"],\"steps\":[\"1. Beat the eggs.\",\"Fry until cooked through.\"]}""")
+        tap("Recipes")
+        tap("Ask AI for a recipe")
+        tap("Add a key")
+        tap("Add a key")
+        type("API key", "abc")
+        tap("Test and save")
+        waitFor("Ready, asked first")
+        tap("Back")
+        tap("Ask")
+        waitFor("An AI wrote this")
+        assertEquals(0, data().recipes.size)
+        tap("Save recipe")
+        rule.waitUntil(10_000) { data().recipes.size == 1 }
+        val saved = data().recipes.single()
+        assertEquals("Tortang gulay" to 3, saved.name to saved.servings)
+        assertEquals(20 to listOf("Beat the eggs.", "Fry until cooked through."), saved.minutes to saved.steps)
+        waitFor("Tortang gulay")
+    }
+
+    @Test
     fun `food at home finds a dish, which is cooked`() {
         start()
         tap("Add food")

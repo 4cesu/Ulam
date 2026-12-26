@@ -111,7 +111,7 @@ fun LicensesPage() {
         assets.list("licenses").orEmpty().map { name -> assets.open("licenses/$name").bufferedReader().use { it.readText() } }
     }
     SubPage("Licenses", app::back) {
-        Hint("${Brand.NAME} is built with Kotlin, AndroidX and Jetpack Compose, under the Apache License 2.0. Its font uses the licence below.", Modifier.padding(top = 8.dp))
+        Hint("${Brand.NAME} is built with Kotlin, AndroidX, Jetpack Compose and OkHttp, under the Apache License 2.0. Its font uses the licence below.", Modifier.padding(top = 8.dp))
         texts.forEach { Hint(it, Modifier.padding(top = 20.dp)) }
     }
 }
